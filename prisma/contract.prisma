@@ -1,0 +1,12 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+
+model TestModel {
+  id    Int     @default(autoincrement()) @id
+  name String @unique
+}
