@@ -10,7 +10,11 @@ export const envValidationSchema = Joi.object({
         .integer()
         .min(1)
         .max(65535)
-        .default(3000)
+        .default(3000),
+        
+    DATABASE_URL: Joi.string()
+        .uri({ scheme: ['postgresql', 'postgres'] })
+        .required(),
 })
 
 export function validateEnv(config: Record<string, unknown>) {
