@@ -9,27 +9,35 @@ import pg from 'pg';
 @Injectable()
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
   readonly db;
-  readonly pool;
+  readonly databaseUrl: string;
 
   constructor(configService: ConfigService) {
     const contract = contractFromJson<Contract>(contractJson);
+    this.databaseUrl = configService.getOrThrow<string>('DATABASE_URL');
 
     this.db = postgres({
       contract,
-      url: configService.getOrThrow<string>('DATABASE_URL'),
-    });
-    this.pool = new pg.Pool({
-      connectionString: configService.getOrThrow<string>('DATABASE_URL'),
+      url: this.databaseUrl,
     });
   }
 
   async onModuleInit(): Promise<void> {
+    const client = new pg.Client({
+      connectionString: this.databaseUrl,
+      connectionTimeoutMillis: 5000,
+    });
+
+    try {
+      await client.connect();
+      await client.query('SELECT 1');
+    } finally {
+      await client.end();
+    }
+
     await this.db.connect();
-    await this.pool.query('SELECT 1;');
   }
 
   async onModuleDestroy(): Promise<void> {
     await this.db.close();
-    this.pool.end();
   }
 }
